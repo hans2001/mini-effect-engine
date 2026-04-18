@@ -1,0 +1,11 @@
+build/
+.cache/
+.codex
+.idea/
+.vscode/
+*.user
+*.swp
+*.swo
+compile_commands.json
+cmake-build-*/
+out/

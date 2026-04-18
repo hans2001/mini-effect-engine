@@ -38,16 +38,7 @@ Press `Esc` to quit.
 
 ## Roadmap
 
-1. Day 1: project infrastructure and OpenGL window
-2. Day 2: full-screen quad
-3. Day 3: shader loading and compile errors
-4. Day 4: texture loading with `stb_image`
-5. Day 5: uniforms for time, resolution, and parameters
-6. Day 6: GLM transforms
-7. Day 7: framebuffer object and render-to-texture
-8. Day 8: first two-pass effect pipeline
-9. Day 9: grayscale, brightness, color shift
-10. Day 10: blur kernel and performance measurements
+See [ROADMAP.md](ROADMAP.md) for the day-by-day implementation plan, concepts to understand first, and references to read.
 
 ## Principle
 

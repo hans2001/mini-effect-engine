@@ -2,6 +2,23 @@
 
 This roadmap is intentionally staged. The goal is not to rush toward a full engine, but to build enough graphics intuition that every new line of code has a reason.
 
+## Progress Snapshot
+
+Completed:
+- Day 1: Infrastructure and OpenGL Window
+- Day 2: Full-Screen Quad
+- Day 3: Shader Files and Compile Errors
+- Day 4: Texture Loading
+- Day 5: Uniforms and Animated Parameters
+- Day 6: Transform System with a teaching-focused local math helper
+- Day 7: Framebuffer Object and a working two-pass render path
+- Day 8: Multi-Pass Pipeline with ping-pong framebuffers
+- Day 9: Basic Effects
+- Day 10: Blur and Performance
+
+Next:
+- Review, polish, or replace the teaching helpers with production-ready dependencies if needed
+
 ## Day 1: Infrastructure and OpenGL Window
 
 Build:
@@ -95,6 +112,8 @@ Read:
 Checkpoint:
 - An image appears in the window.
 - You can explain how bytes become a GPU texture.
+- Current implementation note:
+  A minimal PPM decoder is used right now so the CPU-to-GPU texture upload path stays readable even without `stb_image` available in the environment.
 
 ## Day 5: Uniforms and Animated Parameters
 
@@ -138,6 +157,8 @@ Read:
 Checkpoint:
 - A quad or overlay moves with a fake tracked anchor.
 - You can explain why transform order matters.
+- Current implementation note:
+  The environment could not fetch `GLM`, so a local `MiniMath` helper currently provides the minimal matrix operations needed for teaching the same transform concepts.
 
 ## Day 7: Framebuffer Object
 
@@ -161,6 +182,8 @@ Checkpoint:
 - Pass 1 renders into an offscreen texture.
 - Pass 2 displays the result.
 - You can trace the texture ID from producer to consumer.
+- Current status:
+  Complete. The project now renders the animated effect pass into an offscreen color texture and then displays that texture in a second pass.
 
 ## Day 8: Multi-Pass Pipeline
 
@@ -183,6 +206,10 @@ Read:
 Checkpoint:
 - You can stack two effects.
 - Turning off a pass changes both output and performance.
+- Immediate implementation goal:
+  Refine the current hard-coded two-pass path into a clearer pass abstraction and introduce ping-pong framebuffers so one pass output can safely feed the next pass.
+- Current status:
+  Complete. The render loop now has a scene pass, a configurable post-process pipeline, and a final screen pass. Post-process passes alternate between two framebuffer textures so no pass reads from and writes to the same texture.
 
 ## Day 9: Basic Effects
 
@@ -205,6 +232,8 @@ Read:
 Checkpoint:
 - Each effect is isolated in its own fragment shader.
 - You can explain the color math without looking.
+- Current status:
+  Complete. Grayscale, brightness, and color-shift each live in their own fragment shader and can be enabled by increasing the active pass count.
 
 ## Day 10: Blur and Performance
 
@@ -216,6 +245,19 @@ Build:
 
 Understand first:
 - Texture sampling cost
+- Why blur usually needs multiple neighboring samples
+- Why pass count changes cost even when geometry stays the same
+
+Read:
+- LearnOpenGL: Framebuffers and post-processing examples
+- Any short reference on box blur vs Gaussian blur
+
+Checkpoint:
+- Blur can be turned on as the last post-process stage.
+- The window title reports FPS.
+- You can explain why more passes and larger kernels cost more work.
+- Current status:
+  Complete. The project now includes a blur pass with `3x3` and `5x5` kernel experiments, a pass-count toggle, and an FPS display in the window title.
 - Kernel convolution
 - Why blur gets expensive quickly
 - GPU fill rate intuition
@@ -237,4 +279,3 @@ Before adding code each day:
 3. Implement the smallest visible result.
 4. Build and run.
 5. Write down what data moved from CPU to GPU or from one GPU resource to another.
-

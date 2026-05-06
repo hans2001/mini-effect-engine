@@ -7,6 +7,9 @@ uniform sampler2D uTexture;
 uniform float uTime;
 uniform vec2 uResolution;
 uniform vec2 uParameters;
+// A small teaching aid so overlapping layers are easier to distinguish.
+uniform vec3 uTint;
+uniform float uAlpha;
 
 void main() {
     vec2 centeredUv = vUv - 0.5;
@@ -22,5 +25,5 @@ void main() {
     float pulse = 0.5 + 0.5 * sin((uTime * 3.0) - (distanceFromCenter * 12.0));
     float brightness = 1.0 + (pulse * 0.2 * uParameters.y);
 
-    fragColor = vec4(sampledColor.rgb * brightness, sampledColor.a);
+    fragColor = vec4(sampledColor.rgb * brightness * uTint, uAlpha);
 }

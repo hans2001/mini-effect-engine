@@ -27,6 +27,16 @@ void glfwErrorCallback(int error, const char* description) {
 
 } // namespace
 
+/**
+ * @brief Bootstrap the window, OpenGL context, and staged render pipeline.
+ *
+ * The top-level program stays intentionally small so the learning focus remains
+ * on the render pipeline itself:
+ * 1. create the GLFW window and GL context
+ * 2. load OpenGL entry points
+ * 3. create the teaching-oriented RenderPipeline
+ * 4. run the input -> render -> present loop
+ */
 int main() {
     glfwSetErrorCallback(glfwErrorCallback);
     if (glfwInit() == GLFW_FALSE) {
@@ -72,21 +82,26 @@ int main() {
         return 1;
     }
 
+    // Each iteration produces one frame for the default window framebuffer.
     while (glfwWindowShouldClose(window) == GLFW_FALSE) {
         glfwPollEvents();
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+            std::cout << "ESC pressed: requesting window close\n";
             glfwSetWindowShouldClose(window, GLFW_TRUE);
         }
 
         pipeline.handleInput(window);
 
-        FrameSize frameSize{};
-        glfwGetFramebufferSize(window, &frameSize.width, &frameSize.height);
-        const float timeSeconds = static_cast<float>(glfwGetTime());
-        pipeline.renderFrame(window, timeSeconds, frameSize);
+        FrameContext frameContext{};
+        glfwGetFramebufferSize(window, &frameContext.frameSize.width,
+                               &frameContext.frameSize.height);
+        frameContext.timeSeconds = static_cast<float>(glfwGetTime());
+        pipeline.renderFrame(window, frameContext);
 
         glfwSwapBuffers(window);
     }
+
+    std::cout << "Main loop ended: window should close was set\n";
 
     glfwDestroyWindow(window);
     glfwTerminate();

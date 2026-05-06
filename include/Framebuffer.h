@@ -8,11 +8,19 @@
  * This class exists to keep Day 7-10 render-to-texture code readable:
  * - `bind()` selects it as the current render target
  * - `colorTextureId()` exposes the produced texture for the next pass
+ * - an optional depth renderbuffer can be attached when a pass needs depth testing
  */
 class Framebuffer {
 public:
-    /** Create an offscreen framebuffer and allocate its color attachment texture. */
-    Framebuffer(int width, int height);
+    /**
+     * @brief Create an offscreen framebuffer and allocate its attachments.
+     *
+     * @param width         Width of the render target in pixels.
+     * @param height        Height of the render target in pixels.
+     * @param attach_depth  When true, also allocate a depth renderbuffer so this
+     *                      framebuffer can run depth testing during a scene pass.
+     */
+    Framebuffer(int width, int height, bool attach_depth = false);
     ~Framebuffer();
 
     Framebuffer(const Framebuffer&) = delete;
@@ -38,6 +46,8 @@ public:
 private:
     GLuint framebufferId_ = 0;
     GLuint colorTextureId_ = 0;
+    // Depth is stored separately from color because only some passes need it.
+    GLuint depthRenderbufferId_ = 0;
     int width_ = 0;
     int height_ = 0;
 };

@@ -1,8 +1,11 @@
 #pragma once
 
 #include "Framebuffer.h"
+#include "MiniMath.h"
 #include "Shader.h"
 #include "Texture.h"
+
+#include <array>
 
 struct GLFWwindow;
 
@@ -16,6 +19,17 @@ struct GLFWwindow;
 struct FrameSize {
     int width = 0;
     int height = 0;
+};
+
+/**
+ * @brief CPU-side inputs prepared freshly for the current frame.
+ *
+ * This groups together the small pieces of data that change every frame and
+ * get consumed by the render pipeline during scene, post-process, and present.
+ */
+struct FrameContext {
+    float timeSeconds = 0.0f;
+    FrameSize frameSize{};
 };
 
 /**
@@ -59,15 +73,32 @@ public:
      * @brief Render one frame through the full staged pipeline.
      *
      * @param window       Used for title updates that report FPS and pass state.
-     * @param time_seconds Monotonic time from GLFW.
-     * @param frame_size   Current default framebuffer size.
+     * @param frame_context Per-frame CPU data prepared by the app loop.
      */
-    void renderFrame(GLFWwindow* window, float time_seconds, const FrameSize& frame_size);
+    void renderFrame(GLFWwindow* window, const FrameContext& frame_context);
 
 private:
     struct SceneParameters {
         float distortionStrength = 1.0f;
         float pulseStrength = 1.0f;
+    };
+
+    /**
+     * @brief Minimal scene-side data needed to draw one layered quad.
+     *
+     * This is intentionally small: it separates "what this layer is" from
+     * "how the render pipeline submits it to the GPU".
+     */
+    struct SceneLayer {
+        float offsetX = 0.0f;
+        float offsetY = 0.0f;
+        float offsetZ = 0.0f;
+        float scale = 1.0f;
+        float rotationSpeed = 0.0f;
+        float tintR = 1.0f;
+        float tintG = 1.0f;
+        float tintB = 1.0f;
+        float alpha = 1.0f;
     };
 
     struct PostProcessSettings {
@@ -81,6 +112,7 @@ private:
     struct RuntimeStats {
         double lastTitleUpdateTime = 0.0;
         int framesSinceTitleUpdate = 0;
+        bool depthToggleKeyWasDown = false;
     };
 
     struct EffectPassUniforms {
@@ -88,6 +120,8 @@ private:
         GLint resolution = -1;
         GLint parameters = -1;
         GLint model = -1;
+        GLint tint = -1;
+        GLint alpha = -1;
     };
 
     struct StrengthPassUniforms {
@@ -115,14 +149,34 @@ private:
         GLint model = -1;
     };
 
+    /** Allocate the shared quad geometry used by the scene and screen-space passes. */
     void initializeFullscreenQuad();
+    /** Point each sampler uniform at texture unit 0 so later draw calls stay simple. */
     void configureSamplerUniforms();
+    /** Cache uniform locations once instead of re-querying them every frame. */
     void cacheUniformLocations();
+    /** Show live runtime state in the window title. */
     void updateWindowTitle(GLFWwindow* window, double current_time);
 
-    void renderScenePass(float time_seconds, const FrameSize& frame_size);
+    /**
+     * Render the "world" pass into an offscreen framebuffer.
+     *
+     * This is the only pass that currently draws layered scene geometry and
+     * therefore the only pass that benefits from depth testing.
+     */
+    void renderScenePass(const FrameContext& frame_context);
+    /**
+     * Apply screen-space effects by repeatedly sampling one texture and writing
+     * the result into another framebuffer.
+     */
     GLuint runPostProcessPipeline();
-    void renderScreenPass(GLuint final_texture_id, const FrameSize& frame_size);
+    /** Present the final texture to the default window framebuffer. */
+    void renderScreenPass(GLuint final_texture_id, const FrameContext& frame_context);
+    /** Draw one scene layer using the already-bound scene shader and quad geometry. */
+    void drawSceneLayer(const mini::Mat4& model_matrix, float tint_r, float tint_g,
+                        float tint_b, float alpha);
+    /** Build the CPU-side scene description for the current frame. */
+    std::array<SceneLayer, 3> buildSceneLayers() const;
 
     void renderStrengthPostProcessPass(Framebuffer& output_framebuffer,
                                        Shader& pass_shader, GLuint input_texture_id,
@@ -156,6 +210,7 @@ private:
 
     SceneParameters sceneParameters_{};
     PostProcessSettings postProcessSettings_{};
+    bool depthTestEnabled_ = true;
     RuntimeStats runtimeStats_{};
     EffectPassUniforms effectPassUniforms_{};
     StrengthPassUniforms grayscaleUniforms_{};

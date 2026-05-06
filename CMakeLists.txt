@@ -5,6 +5,7 @@ project(MiniEffectEngine LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(FetchContent)
 
@@ -26,10 +27,15 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(glfw glad)
+add_subdirectory("${glad_SOURCE_DIR}/cmake" "${glad_BINARY_DIR}")
 glad_add_library(glad_gl_core_33 REPRODUCIBLE API gl:core=3.3)
 
 add_executable(mini_effect_engine
+    src/Framebuffer.cpp
     src/main.cpp
+    src/RenderPipeline.cpp
+    src/Shader.cpp
+    src/Texture.cpp
 )
 
 target_include_directories(mini_effect_engine
